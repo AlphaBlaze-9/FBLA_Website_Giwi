@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Calendar | BHS FBLA</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/home-animations.css">
+</head>
+<body>
+
+<div class="animated-bg">
+  <div class="tech-grid"></div>
+  <div class="glow-orb orb-blue"></div>
+  <div class="glow-orb orb-orange"></div>
+  <div class="glow-orb orb-gold"></div>
+</div>
+
+<!-- AUTH OVERLAY -->
+<div class="auth-overlay" id="auth-overlay">
+  <div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>
+  <div class="auth-card">
+    <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 24px;">
+      <img src="img/BHSLogo.png" alt="BHS Logo" style="height: 64px; object-fit: contain;">
+      <img src="img/FBLA.png" alt="FBLA Logo" style="height: 64px; object-fit: contain;">
+    </div>
+    <h1>BHS FBLA Portal</h1>
+    <p class="sub">Enter your access code to continue</p>
+    <label>Access Code</label>
+    <input type="password" id="auth-input" placeholder="Member or Officer Code">
+    <div class="auth-error" id="auth-error"></div>
+    <button class="auth-btn" id="auth-btn">Sign In</button>
+    <div class="auth-hint"><strong>Access Codes</strong><br>Member: <code>BHSFBLA2025</code><br>Officer: <code class="red">BHSOFFICER26</code></div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand" style="gap: 12px; align-items: center; display: flex;">
+    <img src="img/BHSLogo.png" alt="BHS Logo" style="height: 44px; object-fit: contain;">
+    <img src="img/FBLA.png" alt="FBLA Logo" style="height: 44px; object-fit: contain;">
+    <div class="nav-brand-text" style="border-left: 2px solid var(--red); padding-left: 12px; margin-left: 4px;">
+      <span style="font-size: 20px; font-weight: 800; color: var(--navy);">BHS <span style="color: var(--yellow); -webkit-text-stroke: 1px var(--navy);">FBLA</span></span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="points.html">Points</a>
+    <a href="leadership.html">Leadership</a>
+    <a href="resources.html">Resources</a>
+    <a href="calendar.html">Calendar</a>
+  </div>
+  <div class="nav-right">
+    <span class="role-badge member" id="role-badge">Member</span>
+    <button class="btn-logout"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Sign Out</button>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html">Home</a><a href="points.html">Points</a><a href="leadership.html">Leadership</a><a href="resources.html">Resources</a><a href="calendar.html">Calendar</a>
+</div>
+
+<!-- PAGE CONTENT -->
+<div class="page-body">
+  <div class="container">
+    <div class="section-header">
+      <h1>Calendar</h1>
+      <p>Upcoming FBLA chapter events and activities</p>
+    </div>
+
+    <!-- Officer only: add button -->
+    <button class="btn-add-event officer-only" id="btn-add" style="display:none" onclick="toggleForm()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      Add New Event
+    </button>
+
+    <!-- Event form -->
+    <div class="event-form" id="event-form">
+      <h3 id="form-title">New Event</h3>
+      <div class="form-row">
+        <input type="date" id="ev-date">
+        <input type="text" id="ev-title" placeholder="Event Title" style="flex:2">
+      </div>
+      <div class="form-row">
+        <input type="text" id="ev-loc" placeholder="Location">
+        <input type="text" id="ev-time" placeholder="Time (e.g. 3:30 PM)" style="max-width:160px">
+      </div>
+      <div class="form-actions">
+        <button class="btn-save" id="btn-save" onclick="saveEvent()">Add Event</button>
+        <button class="btn-cancel" onclick="closeForm()">Cancel</button>
+      </div>
+    </div>
+
+    <div class="timeline" id="timeline"></div>
+  </div>
+</div>
+
+<footer class="site-footer"><strong>Bridgeland High School FBLA</strong> &copy; 2026</footer>
+
+<script src="js/auth.js"></script>
+<script>
+let events = [
+  { id: 1, date: "2026-04-18", title: "Chapter Meeting — SLC Prep", loc: "Room 214", time: "3:30 PM" },
+  { id: 2, date: "2026-04-25", title: "Practice Presentations", loc: "Library Media Center", time: "3:30 PM" },
+  { id: 3, date: "2026-05-02", title: "Community Service: Food Drive", loc: "Front Entrance", time: "8:00 AM" },
+  { id: 4, date: "2026-05-10", title: "Officer Elections", loc: "Auditorium", time: "3:30 PM" },
+  { id: 5, date: "2026-06-01", title: "End of Year Banquet", loc: "Cafeteria", time: "6:00 PM" },
+];
+let editId = null;
+
+function fmtMonth(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short" }); }
+function fmtDay(d) { return new Date(d + "T12:00:00").getDate(); }
+
+function render() {
+  const tl = document.getElementById("timeline");
+  const ofc = sessionStorage.getItem("fbla_role") === "officer";
+  events.sort((a, b) => a.date.localeCompare(b.date));
+
+  tl.innerHTML = events.map((ev, i) => `
+    <div class="timeline-item">
+      <div class="timeline-date">
+        <div class="month">${fmtMonth(ev.date)}</div>
+        <div class="day">${fmtDay(ev.date)}</div>
+      </div>
+      <div class="timeline-line">
+        <div class="timeline-dot"></div>
+        ${i < events.length - 1 ? '<div class="timeline-connector"></div>' : ''}
+      </div>
+      <div class="timeline-card">
+        <div class="timeline-card-top">
+          <div>
+            <h4>${ev.title}</h4>
+            <div class="meta">${ev.loc} &middot; ${ev.time}</div>
+          </div>
+          ${ofc ? `
+          <div class="timeline-actions">
+            <button onclick="editEvent(${ev.id})" title="Edit">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--g500)" stroke-width="2"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+            </button>
+            <button class="btn-del" onclick="deleteEvent(${ev.id})" title="Delete">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          </div>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function toggleForm() {
+  editId = null;
+  document.getElementById("form-title").textContent = "New Event";
+  document.getElementById("btn-save").textContent = "Add Event";
+  clearForm();
+  document.getElementById("event-form").classList.toggle("open");
+}
+
+function closeForm() {
+  document.getElementById("event-form").classList.remove("open");
+  editId = null;
+  clearForm();
+}
+
+function clearForm() {
+  ["ev-date","ev-title","ev-loc","ev-time"].forEach(id => document.getElementById(id).value = "");
+}
+
+function saveEvent() {
+  const d = document.getElementById("ev-date").value;
+  const t = document.getElementById("ev-title").value;
+  const l = document.getElementById("ev-loc").value;
+  const tm = document.getElementById("ev-time").value;
+  if (!d || !t) return;
+
+  if (editId !== null) {
+    events = events.map(e => e.id === editId ? { ...e, date: d, title: t, loc: l, time: tm } : e);
+  } else {
+    events.push({ id: Date.now(), date: d, title: t, loc: l, time: tm });
+  }
+  closeForm();
+  render();
+}
+
+function editEvent(id) {
+  const ev = events.find(e => e.id === id);
+  if (!ev) return;
+  editId = id;
+  document.getElementById("ev-date").value = ev.date;
+  document.getElementById("ev-title").value = ev.title;
+  document.getElementById("ev-loc").value = ev.loc;
+  document.getElementById("ev-time").value = ev.time;
+  document.getElementById("form-title").textContent = "Edit Event";
+  document.getElementById("btn-save").textContent = "Save Changes";
+  document.getElementById("event-form").classList.add("open");
+}
+
+function deleteEvent(id) {
+  events = events.filter(e => e.id !== id);
+  render();
+}
+
+// render once auth is ready (handles role-based actions)
+document.addEventListener("authReady", render);
+// also render immediately if already authed
+if (sessionStorage.getItem("fbla_role")) render();
+</script>
+</body>
+</html>
